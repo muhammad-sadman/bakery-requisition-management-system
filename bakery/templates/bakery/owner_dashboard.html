@@ -1,0 +1,141 @@
+<div class="container mt-4">
+    <h1 class="mb-4 text-center">Bakery Owner Dashboard</h1>
+
+    <!-- 1. Critical Stock Alerts -->
+    {% if low_stock_items %}
+    <div class="alert alert-danger shadow-sm border-0 mb-4">
+        <h4 class="alert-heading">⚠️ Critical Stock Warning</h4>
+        <hr>
+        <ul class="mb-0">
+            {% for item in low_stock_items %}
+            <li>
+                <strong>{{ item.name }}</strong>: Currently <strong>{{ item.current_stock }}</strong> units 
+                (Minimum required: {{ item.min_stock_level }})
+            </li>
+            {% endfor %}
+        </ul>
+    </div>
+    {% endif %}
+
+    <div class="row">
+        <!-- 2. Requisition Summary -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-primary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-chart-pie me-2"></i>Status Summary</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Status</th>
+                                <th class="text-end">Total Requests</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for stat in status_summary %}
+                            <tr>
+                                <td>
+                                    <span class="badge rounded-pill 
+                                        {% if stat.status == 'PENDING' %}bg-warning text-dark
+                                        {% elif stat.status == 'APPROVED' %}bg-success
+                                        {% elif stat.status == 'REJECTED' %}bg-danger
+                                        {% else %}bg-info{% endif %}">
+                                        {{ stat.status }}
+                                    </span>
+                                </td>
+                                <td class="fw-bold text-end">{{ stat.total }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="2" class="text-center text-muted">No summary data available</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3. Live Inventory Tracking -->
+        <div class="col-lg-6 mb-4">
+            <div class="card shadow-sm border-0 h-100">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-boxes me-2"></i>Live Inventory</h5>
+                </div>
+                <div class="card-body">
+                    {% for item in all_products %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-bold text-secondary">{{ item.name }}</span>
+                            <small class="text-muted">
+                                {{ item.current_stock }} / {{ item.min_stock_level }}
+                            </small>
+                        </div>
+                        <div class="progress" style="height: 12px; border-radius: 10px;">
+                            <div class="progress-bar {% if item.current_stock < item.min_stock_level %}bg-danger{% else %}bg-success{% endif %}" 
+                                 role="progressbar" style="width: {{ item.stock_percentage }}%;">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 4. Corrected Global Requisition Log -->
+    <div class="row">
+        <div class="col-12">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-secondary text-white py-3">
+                    <h5 class="mb-0"><i class="fas fa-history me-2"></i>Global Requisition Log</h5>
+                </div>
+                <div class="card-body">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Product</th>
+                                <th>Outlet</th> <!-- New Column -->
+                                <th>Quantity</th>
+                                <th>Status</th>
+                                <th class="text-center">Permissions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for req in requisitions %}
+                            <tr>
+                                <td><strong>{{ req.product_name }}</strong></td>
+                                <td><span class="text-muted small">{{ req.outlet_name }}</span></td> <!-- Added Outlet Data -->
+                                <td>{{ req.quantity }} Units</td>
+                                <td>
+                                    <span class="badge {% if req.status == 'PENDING' %}bg-warning text-dark{% elif req.status == 'APPROVED' %}bg-success{% else %}bg-danger{% endif %}">
+                                        {{ req.status }}
+                                    </span>
+                                </td>
+                                <td class="text-center">
+                                    {% if is_owner %}
+                                        <span class="badge bg-light text-muted border">
+                                            <i class="fas fa-lock me-1"></i> View Only
+                                        </span>
+                                    {% else %}
+                                        <button class="btn btn-sm btn-success">Approve</button>
+                                        <button class="btn btn-sm btn-danger">Reject</button>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="text-center text-muted py-4">No requisitions found in the system.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                <div class="card-footer bg-white">
+                    <small class="text-muted"><i class="fas fa-info-circle me-1"></i> Showing historical data from all bakery outlets.</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

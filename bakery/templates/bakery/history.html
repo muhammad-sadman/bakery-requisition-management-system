@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - My Requisition History</title>
+    <!-- External CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-dark: #3d2b1f;
+            --brand-gold: #d4a373;
+            --bg-cream: #fefae0;
+            --sidebar-width: 280px;
+        }
+
+        body {
+            background-color: var(--bg-cream);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+
+        .main-wrapper {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            margin: 40px auto;
+            max-width: 1140px;
+            width: 95%;
+            display: flex;
+            min-height: 700px;
+        }
+
+        .sidebar-panel {
+            background: linear-gradient(135deg, var(--brand-dark) 0%, #2a1d15 100%);
+            color: white;
+            width: var(--sidebar-width);
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 50px;
+        }
+
+        .logo-box {
+            background: var(--brand-gold);
+            padding: 10px;
+            border-radius: 12px;
+            color: white;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+        }
+
+        .nav-link-custom {
+            background: var(--brand-gold);
+            color: white;
+            border-radius: 12px;
+            padding: 14px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s ease;
+            display: block;
+            margin-bottom: 20px;
+        }
+
+        .nav-link-custom:hover {
+            background: white;
+            color: var(--brand-dark);
+            transform: translateY(-2px);
+        }
+
+        .content-panel {
+            flex-grow: 1;
+            padding: 50px;
+            background: #fffcf5;
+            overflow-x: hidden;
+        }
+
+        .table-card {
+            background: white;
+            border-radius: 15px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.02);
+        }
+
+        .table thead {
+            background-color: var(--brand-dark);
+            color: white;
+        }
+
+        .table thead th {
+            padding: 15px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border: none;
+        }
+
+        .table tbody td {
+            padding: 18px 15px;
+            vertical-align: middle;
+            border-bottom: 1px solid #f8f9fa;
+        }
+
+        .badge-status {
+            padding: 6px 14px;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .bg-pending { background-color: #fff3cd; color: #856404; }
+        .bg-approved { background-color: #d1e7dd; color: #0f5132; }
+        .bg-delivered { background-color: #cfe2ff; color: #084298; }
+        .bg-rejected { background-color: #f8d7da; color: #842029; }
+
+        .user-section {
+            margin-top: auto;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            padding: 0;
+            font-size: 0.9rem;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            color: #ff6b6b;
+        }
+
+        @media (max-width: 768px) {
+            .main-wrapper { flex-direction: column; margin: 10px; }
+            .sidebar-panel { width: 100%; padding: 20px; }
+            .content-panel { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="main-wrapper">
+    <!-- Sidebar Panel -->
+    <aside class="sidebar-panel">
+        <div class="brand-logo">
+            <div class="logo-box"><i class="fas fa-bread-slice"></i></div>
+            <div>
+                <h5 class="mb-0 fw-bold">Talukder Foods</h5>
+                <small class="text-uppercase text-white-50" style="font-size: 0.6rem;">Bakery Hub</small>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <h4 class="fw-normal">Order <span style="color: var(--brand-gold)">Archive</span></h4>
+            <p class="text-white-50 small">Track and manage your branch requisitions in real-time.</p>
+        </div>
+
+        <a href="{% url 'submit_requisition' %}" class="nav-link-custom">
+            <i class="fas fa-plus-circle me-2"></i> New Requisition
+        </a>
+
+        <!-- User Section -->
+        <div class="user-section">
+            <div class="d-flex align-items-center mb-3">
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="fas fa-user-circle text-dark" style="font-size: 1.5rem;"></i>
+                </div>
+                <div>
+                    <p class="mb-0 small fw-bold text-truncate" style="max-width: 150px;">{{ user.username }}</p>
+                    <span class="badge bg-light text-dark" style="font-size: 0.55rem;">OUTLET MANAGER</span>
+                </div>
+            </div>
+            
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-sign-out-alt me-2 text-danger"></i> Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Content Panel -->
+    <main class="content-panel">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <div>
+                <small class="text-uppercase text-muted fw-bold" style="letter-spacing: 1px; font-size: 0.7rem;">System Records</small>
+                <h2 class="fw-bold mb-0">Requisition History</h2>
+            </div>
+            <div class="text-end">
+                <span class="badge bg-dark px-3 py-2">{{ requests|length }} Total Logs</span>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0">
+                    <thead>
+                        <tr>
+                            <th class="ps-4">Product Name</th>
+                            <th>Qty</th>
+                            <th>Delivery Date</th>
+                            <th class="text-center">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in requests %}
+                        <tr>
+                            <td class="ps-4">
+                                <!-- FIX: Loop through associated items -->
+                                {% for req_item in req.items.all %}
+                                    <div class="fw-bold text-dark">{{ req_item.item.name }}</div>
+                                {% empty %}
+                                    <span class="text-muted italic">No items</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <!-- FIX: Loop through associated quantities -->
+                                {% for req_item in req.items.all %}
+                                    <div class="text-muted">{{ req_item.quantity }} Units</div>
+                                {% empty %}
+                                    <span class="text-muted">-</span>
+                                {% endfor %}
+                            </td>
+                            <td>
+                                <i class="far fa-calendar-alt me-1 text-muted"></i> 
+                                {{ req.delivery_date|date:"M d, Y" }}
+                            </td>
+                            <td class="text-center">
+                                <span class="badge-status 
+                                    {% if req.status == 'PENDING' %}bg-pending
+                                    {% elif req.status == 'APPROVED' %}bg-approved
+                                    {% elif req.status == 'DELIVERED' %}bg-delivered
+                                    {% else %}bg-rejected{% endif %}">
+                                    {{ req.status }}
+                                </span>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-5">
+                                <div class="py-4">
+                                    <i class="fas fa-box-open text-muted mb-3" style="font-size: 3rem; opacity: 0.3;"></i>
+                                    <h5 class="text-muted">No records found</h5>
+                                    <p class="small text-muted">You haven't submitted any requisitions yet.</p>
+                                    <a href="{% url 'submit_requisition' %}" class="btn btn-sm btn-outline-brown" style="border-color: var(--brand-dark); color: var(--brand-dark);">Start Now</a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        
+        <div class="mt-4 text-center">
+            <p class="text-muted small">Showing all records for {{ user.username }}'s outlet.</p>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

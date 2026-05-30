@@ -1,0 +1,97 @@
+
+<style>
+    :root {
+        --brand-dark: #3d2b1f;
+        --brand-gold: #d4a373;
+        --bg-cream: #fefae0;
+    }
+    body { background-color: var(--bg-cream); font-family: 'Segoe UI', sans-serif; display: flex; align-items: center; justify-content: center; min-height: 100vh; margin: 0; }
+    .main-card { background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.1); display: flex; width: 950px; min-height: 600px; }
+    .left-panel { background-color: var(--brand-dark); color: white; width: 40%; padding: 50px; display: flex; flex-direction: column; justify-content: space-between; }
+    .right-panel { width: 60%; padding: 50px; background: #fff; }
+    
+    .feature-tag { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 50px; padding: 12px 20px; margin-bottom: 15px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
+    .dot { width: 8px; height: 8px; background: var(--brand-gold); border-radius: 50%; }
+    
+    .form-label { font-size: 0.75rem; font-weight: 800; color: #555; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .form-input { width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 8px; background: #f8f9fa; margin-bottom: 20px; }
+    .btn-submit { width: 100%; padding: 15px; background: white; border: 1px solid #e0e0e0; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+    .btn-submit:hover { background: #f8f9fa; border-color: var(--brand-gold); }
+
+    /* For Django messages display */
+    .alert { padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; list-style: none; text-align: center; }
+    .alert-error { background: #f8d7da; color: #721c24; }
+    .alert-success { background: #d4edda; color: #155724; }
+</style>
+
+<div class="main-card">
+    <div class="left-panel">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 60px;">
+                <div style="background: var(--brand-gold); width: 35px; height: 35px; border-radius: 8px;"></div>
+                <h3 style="margin:0; font-size: 1.2rem;">Talukder Foods<br><span style="font-size: 0.6rem; opacity: 0.7; text-transform: uppercase;">Owner Management</span></h3>
+            </div>
+            <h1 style="font-size: 3rem; font-weight: 800; line-height: 1.1;">Scale your <span style="color: var(--brand-gold)">bakery</span> empire.</h1>
+        </div>
+        
+        <div>
+            <div class="feature-tag"><div class="dot"></div> Multi-outlet oversight</div>
+            <div class="feature-tag"><div class="dot"></div> Financial & growth analytics</div>
+            <div class="feature-tag"><div class="dot"></div> Centralized production control</div>
+        </div>
+    </div>
+
+    <div class="right-panel">
+        <small style="color: var(--brand-gold); font-weight: 700; text-transform: uppercase;">Owner Portal</small>
+        <h2 style="font-size: 2.2rem; font-weight: 800; margin: 10px 0;">Create your account</h2>
+        <p style="color: #777; margin-bottom: 30px;">Register as a Bakery Owner to manage all outlets.</p>
+
+        <!-- Django Messages for Validation Errors -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            <label class="form-label">Username</label>
+            <input type="text" name="username" class="form-input" placeholder="Owner_Name" required>
+            
+            <div style="display: flex; gap: 15px;">
+                <div style="flex:1;">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="first_name" class="form-input" placeholder="First Name">
+                </div>
+                <div style="flex:1;">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="last_name" class="form-input" placeholder="Last Name">
+                </div>
+            </div>
+
+            <label class="form-label">Business Email</label>
+            <input type="email" name="email" class="form-input" placeholder="owner@talukderfoods.com" required>
+
+            <div style="display: flex; gap: 15px;">
+                <div style="flex:1;">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-input" required>
+                </div>
+                <div style="flex:1;">
+                    <label class="form-label">Confirm</label>
+                    <input type="password" name="confirm" class="form-input" required>
+                </div>
+            </div>
+
+            <button type="submit" class="btn-submit">Create Owner Account &rarr;</button>
+        </form>
+
+        <!-- Fixed Login Link inside the panel -->
+        <p style="text-align: center; font-size: 0.9rem; color: #777; margin-top: 20px;">
+            Already have an account? 
+            <a href="{% url 'login_owner' %}" style="color: var(--brand-gold); text-decoration: none; font-weight: 700;">
+                Login here
+            </a>
+        </p>
+    </div>
+</div>

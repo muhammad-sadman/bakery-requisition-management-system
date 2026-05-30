@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Assistant Registration - Talukder Foods</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root { --brand-dark: #31261d; --brand-gold: #d4a373; --bg-cream: #fefae0; }
+        
+        body { background-color: var(--bg-cream); height: 100vh; display: flex; align-items: center; justify-content: center; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        .split-card { background: white; border-radius: 20px; overflow: hidden; display: flex; width: 950px; min-height: 600px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); }
+        
+        /* Left Sidebar */
+        .sidebar { background-color: var(--brand-dark); color: white; width: 40%; padding: 50px 40px; display: flex; flex-direction: column; }
+        .sidebar-logo { display: flex; align-items: center; gap: 10px; margin-bottom: 60px; }
+        .sidebar-logo i { background: var(--brand-gold); color: white; padding: 8px; border-radius: 8px; }
+        .sidebar h1 { font-size: 2.8rem; font-weight: bold; line-height: 1.2; margin-bottom: 30px; }
+        .sidebar h1 span { color: var(--brand-gold); }
+        
+        .feature-list { list-style: none; padding: 0; margin-top: auto; }
+        .feature-item { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 30px; padding: 12px 20px; margin-bottom: 15px; font-size: 0.9rem; display: flex; align-items: center; gap: 10px; }
+        .feature-dot { width: 8px; height: 8px; background: var(--brand-gold); border-radius: 50%; }
+
+        /* Right Form Area */
+        .form-area { width: 60%; padding: 50px 60px; overflow-y: auto; }
+        .portal-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; font-weight: bold; color: var(--brand-gold); margin-bottom: 5px; }
+        .form-area h2 { font-weight: 800; color: #222; margin-bottom: 10px; }
+        .subtitle { font-size: 0.9rem; color: #888; margin-bottom: 30px; }
+
+        .form-label { font-size: 0.75rem; font-weight: 800; text-transform: uppercase; color: #444; margin-bottom: 5px; }
+        .form-control { border-radius: 5px; border: 1px solid #ddd; padding: 10px 15px; font-size: 0.9rem; background: #f8f9fa; }
+        .form-control:focus { box-shadow: none; border-color: var(--brand-gold); background: #fff; }
+        
+        .btn-create { background: white; border: 1px solid #ddd; color: #222; font-weight: bold; padding: 12px; width: 100%; border-radius: 8px; margin-top: 20px; transition: 0.3s; display: flex; justify-content: center; align-items: center; gap: 10px; }
+        .btn-create:hover { background: #f8f9fa; border-color: #bbb; }
+        .login-link { font-size: 0.85rem; color: #888; margin-top: 20px; text-align: center; }
+        .login-link a { color: var(--brand-gold); text-decoration: none; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="split-card">
+    <!-- Left Section -->
+    <div class="sidebar">
+        <div class="sidebar-logo">
+            <i class="fas fa-cloud"></i>
+            <div>
+                <div class="fw-bold lh-1">Talukder Foods</div>
+                <small style="font-size: 0.6rem; opacity: 0.7;">BAKERY MANAGEMENT</small>
+            </div>
+        </div>
+        
+        <h1>Manage your <span>outlet</span> with ease.</h1>
+        
+        <div class="feature-list">
+            <div class="feature-item"><span class="feature-dot"></span> Real-time requisition tracking</div>
+            <div class="feature-item"><span class="feature-dot"></span> Daily stock & order reports</div>
+            <div class="feature-item"><span class="feature-dot"></span> Secure outlet code access</div>
+        </div>
+    </div>
+
+    <!-- Right Section -->
+    <div class="form-area">
+        <div class="portal-label">Assistant Portal</div>
+        <h2>Create your account</h2>
+        <p class="subtitle">Fill in your details to register as an assistant below.</p>
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="e.g. bakery_assistant">
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">First Name</label>
+                    <input type="text" name="first_name" class="form-control" placeholder="First Name">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Last Name</label>
+                    <input type="text" name="last_name" class="form-control" placeholder="Last Name">
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Email Address</label>
+                <input type="email" name="email" class="form-control" placeholder="email@example.com">
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="••••••••">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label">Confirm Password</label>
+                    <input type="password" name="confirm_password" class="form-control" placeholder="••••••••">
+                </div>
+            </div>
+
+            <button type="submit" class="btn-create">
+                Create Account <i class="fas fa-arrow-right"></i>
+            </button>
+        </form>
+
+        <div class="login-link">
+            Already have an account? <a href="{% url 'assistant_login' %}">Login here</a>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

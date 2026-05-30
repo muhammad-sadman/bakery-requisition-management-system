@@ -1,0 +1,310 @@
+<!-- Similar structure as above, but with the table display as seen in image_89253d.jpg -->
+{% comment %} <div class="col-md-9 form-panel">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <small class="text-uppercase text-muted fw-bold">System Records</small>
+        <span class="badge bg-dark rounded-pill">{{ history|length }} Total Logs</span>
+    </div>
+    <h2 class="fw-bold mb-5">Requisition History</h2>
+    <table class="table align-middle">
+        <thead class="text-muted small text-uppercase">
+            <tr>
+                <th>Product Name</th>
+                <th>Qty</th>
+                <th>Delivery Date</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for req in history %}
+            <tr>
+                <td class="fw-bold">{{ req.item.name }}</td>
+                <td>{{ req.quantity }} Units</td>
+                <td><i class="far fa-calendar-alt me-2 text-muted"></i>{{ req.delivery_date|date:"M d, Y" }}</td>
+                <td><span class="badge {% if req.status == 'PENDING' %}bg-warning{% else %}bg-success{% endif %}">{{ req.status }}</span></td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div> {% endcomment %}
+
+
+
+
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - Order Archive</title>
+    <style>
+        /* Full page background - Cream Color */
+        body {
+            background-color: #fffcf5; 
+            margin: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* 1. WIDER & FIXED HEIGHT CONTAINER */
+        .hub-wrapper {
+            display: flex;
+            max-width: 1400px;
+            width: 95%;
+            background-color: white;
+            border-radius: 25px;
+            overflow: hidden;
+            height: 85vh;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        /* 2. CHOCOLATE SIDEBAR */
+        .hub-sidebar {
+            flex: 0 0 320px;
+            background: #3d2b1f; 
+            color: white;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 50px;
+        }
+
+        .brand-logo .icon {
+            background: #f1e4d8;
+            color: #3d2b1f;
+            padding: 8px;
+            border-radius: 8px;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-content h2 {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .sidebar-content h2 span {
+            color: #d4a373;
+        }
+
+        .sidebar-content p {
+            font-size: 0.9rem;
+            opacity: 0.7;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        .new-req-btn {
+            background-color: #d4a373;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 12px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: background 0.2s;
+        }
+
+        .new-req-btn:hover {
+            background-color: #c29262;
+        }
+
+        /* 3. MAIN CONTENT AREA */
+        .hub-main {
+            flex: 1;
+            padding: 40px 60px;
+            background-color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .logs-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .total-badge {
+            background: #1a1a1a;
+            color: white;
+            padding: 6px 16px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 0.8rem;
+        }
+
+        .table-scroll-area {
+            flex: 1;
+            overflow-y: auto;
+            padding-right: 10px;
+        }
+
+        .table-scroll-area::-webkit-scrollbar {
+            width: 6px;
+        }
+        .table-scroll-area::-webkit-scrollbar-thumb {
+            background: #e0e0e0;
+            border-radius: 10px;
+        }
+
+        .requisition-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .requisition-table th {
+            position: sticky;
+            top: 0;
+            background: white;
+            text-align: left;
+            font-size: 0.75rem;
+            color: #aaa;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            z-index: 1;
+        }
+
+        .requisition-table td {
+            padding: 18px 15px;
+            border-bottom: 1px solid #f8f8f8;
+            font-size: 0.95rem;
+            color: #333;
+        }
+
+        .status-pill {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 800;
+            text-transform: uppercase;
+        }
+
+        .status-pending { background-color: #fff4e5; color: #b0803e; }
+        .status-delivered { background-color: #e8f0fe; color: #3b71ca; }
+        .status-approved { background-color: #e6ffed; color: #22863a; }
+        .status-rejected { background-color: #ffeaea; color: #d63031; }
+
+        .user-footer {
+            margin-top: auto;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .sign-out {
+            color: #ff7675;
+            text-decoration: none;
+            font-size: 0.85rem;
+            font-weight: 700;
+            margin-top: 15px;
+            display: block;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+<div class="hub-wrapper">
+    <div class="hub-sidebar">
+        <div class="brand-logo">
+            <span class="icon">🍞</span>
+            <div style="font-size: 0.9rem; font-weight: 800;">Talukder Foods<br><small style="font-weight: 400; opacity: 0.6;">BAKERY HUB</small></div>
+        </div>
+
+        <div class="sidebar-content">
+            <h2>Order <span>Archive</span></h2>
+            <p>Track and manage your branch requisitions in real-time.</p>
+            <a href="{% url 'submit_requisition' %}" class="new-req-btn">
+                <span>⊕</span> New Requisition
+            </a>
+        </div>
+
+        <div class="user-footer">
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div style="background: white; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #3d2b1f; font-weight: bold;">
+                    {{ user.username|first|upper }}
+                </div>
+                <div>
+                    <div style="font-size: 0.85rem; font-weight: 700;">{{ user.email }}</div>
+                    <div style="font-size: 0.65rem; text-transform: uppercase; opacity: 0.6;">Outlet Manager</div>
+                </div>
+            </div>
+
+            <form id="logout-form" action="{% url 'logout' %}" method="POST" style="display: none;">
+                {% csrf_token %}
+            </form>
+
+            <a href="#" class="sign-out" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+                ↪ Sign Out
+            </a>
+        </div>
+    </div>
+
+    <div class="hub-main">
+        <div class="logs-header">
+            <div>
+                <small style="color: #aaa; font-weight: 700; text-transform: uppercase; font-size: 0.7rem;">System Records</small>
+                <h1 style="margin: 5px 0; font-size: 2rem; font-weight: 800;">Requisition History</h1>
+            </div>
+            <span class="total-badge">{{ history|length }} Total Logs</span>
+        </div>
+
+        <div class="table-scroll-area">
+            <table class="requisition-table">
+                <thead>
+                    <tr>
+                        <th>Product Name</th>
+                        <th>Qty</th>
+                        <th>Delivery Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in history %}
+                    <tr>
+                        <td style="font-weight: 700;">{{ req.product.name }}</td>
+                        <td style="color: #666;">{{ req.quantity }} Units</td>
+                        <td style="color: #444;">
+                            <span style="margin-right: 5px;">📅</span> {{ req.delivery_date|date:"M d, Y" }}
+                        </td>
+                        <td>
+                            <span class="status-pill status-{{ req.status|lower }}">
+                                {{ req.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="4" style="text-align: center; padding: 100px; color: #aaa;">
+                            No history found for your outlet.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        <p style="text-align: center; margin-top: 20px; font-size: 0.75rem; color: #aaa;">
+            Showing all records for {{ user.email }}'s outlet.
+        </p>
+    </div>
+</div>
+
+</body>
+</html>

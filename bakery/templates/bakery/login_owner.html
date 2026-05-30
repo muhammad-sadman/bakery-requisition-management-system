@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - Owner Login</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-dark: #3d2b1f;
+            --brand-gold: #d4a373;
+            --bg-cream: #fefae0;
+            --input-bg: #eef2ff;
+        }
+        body { 
+            background-color: var(--bg-cream); 
+            font-family: 'Segoe UI', sans-serif; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            margin: 0; 
+        }
+        
+        .login-card { 
+            background: white; 
+            border-radius: 24px; 
+            overflow: hidden; 
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1); 
+            display: flex; 
+            width: 950px; 
+            min-height: 600px; 
+        }
+        
+        /* Left Panel Styling */
+        .side-brand { 
+            background-color: var(--brand-dark); 
+            width: 40%; 
+            padding: 50px; 
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: space-between; 
+        }
+        
+        /* Right Panel Styling */
+        .login-area { 
+            width: 60%; 
+            padding: 60px; 
+            background: #fff; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+        }
+        
+        .form-label { 
+            font-size: 0.75rem; 
+            font-weight: 800; 
+            color: #333; 
+            text-transform: uppercase; 
+            margin-bottom: 8px; 
+            display: block; 
+        }
+        
+        .input-group { 
+            position: relative; 
+            margin-bottom: 20px; 
+            display: flex; 
+            align-items: center; 
+            background: var(--input-bg); 
+            border-radius: 8px; 
+            border: 1px solid #d1d5db; 
+            overflow: hidden; 
+        }
+        .input-icon { 
+            padding: 12px 15px; 
+            color: #666; 
+            border-right: 1px solid #d1d5db; 
+            background: white; 
+        }
+        .form-input { 
+            width: 100%; 
+            padding: 12px 15px; 
+            border: none; 
+            background: transparent; 
+            outline: none; 
+            font-size: 1rem; 
+        }
+        
+        .login-btn { 
+            background: var(--brand-dark); 
+            color: white; 
+            border: none; 
+            padding: 16px; 
+            border-radius: 8px; 
+            width: 100%; 
+            font-weight: 700; 
+            font-size: 1rem; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            gap: 10px; 
+            margin-top: 10px; 
+        }
+        .login-btn:hover { 
+            background: #2a1d15; 
+            transform: translateY(-2px); 
+        }
+
+        .alert { 
+            padding: 12px; 
+            border-radius: 8px; 
+            margin-bottom: 20px; 
+            font-size: 0.9rem; 
+            text-align: center; 
+        }
+        /* Adjusted selectors to capture Django's native tags seamlessly */
+        .alert-error, .alert-danger { 
+            background: #f8d7da; 
+            color: #721c24; 
+            border: 1px solid #f5c6cb;
+        }
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="side-brand">
+        <div>
+            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 60px;">
+                <div style="background: var(--brand-gold); width: 35px; height: 35px; border-radius: 8px; display: flex; align-items: center; justify-content: center;">
+                    <i class="fas fa-bread-slice" style="color: white; font-size: 1.1rem;"></i>
+                </div>
+                <h3 style="margin:0; font-size: 1.2rem;">Talukder Foods<br><span style="font-size: 0.6rem; opacity: 0.7; text-transform: uppercase; letter-spacing: 1px;">Bakery Management</span></h3>
+            </div>
+            <h1 style="font-size: 3.5rem; font-weight: 800; line-height: 1.1;">Welcome back <br>to the <span style="color: var(--brand-gold)">hub.</span></h1>
+        </div>
+        <p style="font-size: 0.8rem; opacity: 0.4;">© 2026 Talukder Foods Hub</p>
+    </div>
+
+    <div class="login-area">
+        <small style="color: #888; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;">As a Bakery Owner Secure Access</small>
+        <h2 style="font-size: 2.5rem; font-weight: 800; margin: 5px 0 10px 0;">Owner Login</h2>
+        <p style="color: #777; margin-bottom: 35px;">Please enter your credentials to continue.</p>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert {% if message.tags == 'error' %}alert-danger{% else %}alert-{{ message.tags }}{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST">
+            {% csrf_token %}
+            
+            <label class="form-label">Username</label>
+            <div class="input-group">
+                <div class="input-icon"><i class="fas fa-user"></i></div>
+                <input type="text" name="username" class="form-input" placeholder="Owner Username" required>
+            </div>
+            
+            <label class="form-label">Password</label>
+            <div class="input-group">
+                <div class="input-icon"><i class="fas fa-lock"></i></div>
+                <input type="password" name="password" class="form-input" placeholder="••••••••" required>
+            </div>
+
+            <button type="submit" class="login-btn">
+                Login to Dashboard <i class="fas fa-sign-in-alt"></i>
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 40px;">
+            <p style="font-size: 0.9rem; color: #777;">
+                Don't have an owner account? 
+                <a href="{% url 'register_owner' %}" style="color: var(--brand-gold); text-decoration: none; font-weight: 700;">Register here</a>
+            </p>
+            <div style="margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;">
+                <a href="{% url 'index' %}" style="font-size: 0.85rem; color: #999; text-decoration: none; display: inline-flex; align-items: center; gap: 8px;">
+                    <i class="fas fa-arrow-left"></i> Back to Portal Selection
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

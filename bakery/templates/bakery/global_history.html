@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - Global History</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-dark: #3d2b1f;
+            --brand-gold: #d4a373;
+            --bg-cream: #fefae0;
+        }
+        body { background-color: var(--bg-cream); font-family: 'Segoe UI', sans-serif; min-height: 100vh; display: flex; align-items: center; }
+        .main-container { background: white; border-radius: 24px; overflow: hidden; box-shadow: 0 20px 40px rgba(0,0,0,0.15); margin: 30px auto; max-width: 1200px; width: 95%; display: flex; min-height: 800px; }
+        .sidebar { background: linear-gradient(135deg, var(--brand-dark) 0%, #2a1d15 100%); color: white; width: 280px; padding: 40px 30px; display: flex; flex-direction: column; }
+        .content { flex-grow: 1; padding: 40px; background: #fffcf5; overflow-y: auto; }
+        .table thead { background-color: var(--brand-dark); color: white; }
+        .status-badge { font-size: 0.7rem; padding: 5px 12px; border-radius: 50px; font-weight: bold; }
+        .bg-pending { background-color: #fff3cd; color: #856404; }
+        .bg-approved { background-color: #d1e7dd; color: #0f5132; }
+        .bg-delivered { background-color: #cfe2ff; color: #084298; }
+        .logout-btn { background: transparent; border: none; color: rgba(255,255,255,0.7); font-size: 0.9rem; transition: 0.2s; }
+        .logout-btn:hover { color: #ff6b6b; }
+    </style>
+</head>
+<body>
+
+<div class="main-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <div style="background: var(--brand-gold); padding: 10px; border-radius: 12px;"><i class="fas fa-crown text-white"></i></div>
+                <div>
+                    <h6 class="mb-0 fw-bold">Talukder Foods</h6>
+                    <small class="text-uppercase text-white-50" style="font-size: 0.6rem;">Owner Dashboard</small>
+                </div>
+            </div>
+            <h4 class="fw-normal">Master <span style="color: var(--brand-gold)">Log</span></h4>
+            <p class="text-white-50 small mt-3">Comprehensive view of all requisitions across the entire supply chain.</p>
+        </div>
+
+        <div class="mt-auto pt-4 border-top border-secondary">
+            <p class="mb-1 small fw-bold">{{ user.username }}</p>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn"><i class="fas fa-sign-out-alt me-2"></i> Sign Out</button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="content">
+        <div class="d-flex justify-content-between align-items-end mb-4">
+            <div>
+                <small class="text-uppercase text-muted fw-bold" style="letter-spacing: 1px; font-size: 0.7rem;">Administrative Records</small>
+                <h2 class="fw-bold mb-0">Global Requisition History</h2>
+            </div>
+            <span class="badge bg-dark">{{ history|length }} Total Entries</span>
+        </div>
+
+        <div class="table-responsive bg-white rounded shadow-sm p-3">
+            <table class="table table-hover align-middle">
+                <thead>
+                    <tr>
+                        <th>Outlet / Manager</th>
+                        <th>Item</th>
+                        <th>Qty</th>
+                        <th>Date</th>
+                        <th class="text-center">Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for req in history %}
+                    <tr>
+                        <td>
+                            <strong>{{ req.manager.profile.outlet_location }}</strong><br>
+                            <small class="text-muted">{{ req.manager.username }}</small>
+                        </td>
+                        <td class="fw-bold text-dark">{{ req.item.name }}</td>
+                        <td>{{ req.quantity }} Units</td>
+                        <td class="small">{{ req.created_at|date:"M d, Y H:i" }}</td>
+                        <td class="text-center">
+                            <span class="status-badge 
+                                {% if req.status == 'PENDING' %}bg-pending
+                                {% elif req.status == 'APPROVED' %}bg-approved
+                                {% elif req.status == 'DELIVERED' %}bg-delivered
+                                {% else %}bg-danger text-white{% endif %}">
+                                {{ req.status }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="5" class="text-center py-5 text-muted">No data available.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>

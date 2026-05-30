@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - Register</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-dark: #3d2b1f;
+            --brand-gold: #d4a373;
+            --bg-cream: #fefae0;
+        }
+        body {
+            background-color: var(--bg-cream);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            max-width: 1000px;
+            margin: auto;
+        }
+        .brand-panel {
+            background: linear-gradient(135deg, var(--brand-dark) 0%, #2a1d15 100%);
+            color: white;
+            padding: 50px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        .form-panel {
+            padding: 50px;
+            background: #fffcf5;
+        }
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .logo-icon {
+            background: var(--brand-gold);
+            padding: 10px;
+            border-radius: 10px;
+            color: white;
+        }
+        .feature-list {
+            list-style: none;
+            padding: 0;
+        }
+        .feature-item {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 20px;
+            border-radius: 30px;
+            margin-bottom: 10px;
+            font-size: 0.9rem;
+        }
+        .btn-register {
+            background-color: white;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            padding: 12px;
+            width: 100%;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-register:hover {
+            background-color: #f8f9fa;
+            border-color: var(--brand-gold);
+        }
+        .form-control {
+            border-radius: 8px;
+            padding: 10px;
+            background-color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container register-container">
+    <div class="row g-0">
+        <div class="col-md-5 brand-panel d-none d-md-flex">
+            <div>
+                <div class="brand-logo mb-5">
+                    <div class="logo-icon"><i class="fas fa-cloud"></i></div>
+                    <div>
+                        <h5 class="mb-0 fw-bold">Talukder Foods</h5>
+                        <small class="text-uppercase" style="font-size: 0.6rem; letter-spacing: 1px;">Bakery Management</small>
+                    </div>
+                </div>
+                <h1 class="display-5 fw-normal">Manage your <span style="color: var(--brand-gold)">outlet</span> with ease.</h1>
+                <p class="text-muted mt-4">Register as an outlet manager to start sending daily requisitions to the central bakery hub.</p>
+            </div>
+            
+            <div class="feature-list">
+                <div class="feature-item"><i class="fas fa-circle me-2" style="font-size: 0.5rem; color: var(--brand-gold)"></i> Real-time requisition tracking</div>
+                <div class="feature-item"><i class="fas fa-circle me-2" style="font-size: 0.5rem; color: var(--brand-gold)"></i> Daily stock & order reports</div>
+                <div class="feature-item"><i class="fas fa-circle me-2" style="font-size: 0.5rem; color: var(--brand-gold)"></i> Secure outlet code access</div>
+            </div>
+        </div>
+
+        <div class="col-md-7 form-panel">
+            <small class="text-uppercase text-muted fw-bold" style="letter-spacing: 1px; font-size: 0.7rem;">Outlet Manager Portal</small>
+            <h2 class="fw-bold mb-1">Create your account</h2>
+            <p class="text-muted mb-4 small">Fill in your details to register your outlet below.</p>
+
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-uppercase">Username</label>
+                    {{ form.username }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-uppercase">First Name</label>
+                        {{ form.first_name }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-uppercase">Last Name</label>
+                        {{ form.last_name }}
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-uppercase">Email Address</label>
+                    {{ form.email }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label small fw-bold text-uppercase">Outlet Location</label>
+                    {{ form.outlet_location }}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-uppercase">Password</label>
+                        {{ form.password }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label small fw-bold text-uppercase">Confirm Password</label>
+                        {{ form.password_confirm }}
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label small fw-bold text-uppercase">6-Digit Owner Code</label>
+                    {{ form.verification_code }}
+                    <div class="form-text" style="font-size: 0.7rem;">Contact your store owner if you don't have this code.</div>
+                </div>
+
+                <button type="submit" class="btn btn-register">
+                    Create Account <i class="fas fa-arrow-right ms-2"></i>
+                </button>
+
+                <div class="text-center mt-4">
+                    <small>Already have an account? <a href="{% url 'login' %}" class="text-decoration-none" style="color: var(--brand-gold)">Login here</a></small>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

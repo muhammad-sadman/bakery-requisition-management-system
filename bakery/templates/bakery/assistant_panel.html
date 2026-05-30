@@ -1,0 +1,525 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - {% if is_owner %}Owner Monitoring{% else %}Assistant Panel{% endif %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-dark: #3d2b1f;
+            --brand-gold: #d4a373;
+            --bg-cream: #fefae0;
+        }
+        body {
+            background-color: var(--bg-cream);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+        .panel-container {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            margin: 30px auto;
+            max-width: 1200px;
+            width: 95%;
+            display: flex;
+            min-height: 800px;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, var(--brand-dark) 0%, #2a1d15 100%);
+            color: white;
+            width: 280px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .content {
+            flex-grow: 1;
+            padding: 40px;
+            background: #fffcf5;
+            overflow-y: auto;
+        }
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .table thead {
+            background-color: var(--brand-dark);
+            color: white;
+        }
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .btn-action {
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 8px 15px;
+        }
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            padding: 0;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { color: #ff6b6b; }
+        .item-list-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        .analytics-title {
+            color: var(--brand-dark);
+            font-weight: 700;
+            border-bottom: 2px solid var(--brand-gold);
+            padding-bottom: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="panel-container">
+    <aside class="sidebar">
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <div style="background: var(--brand-gold); padding: 10px; border-radius: 12px;">
+                    <i class="fas fa-truck-loading text-white"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">Talukder Foods</h6>
+                    <small class="text-uppercase text-white-50" style="font-size: 0.6rem;">
+                        {% if is_owner %}Owner Oversight{% else %}Assistant Portal{% endif %}
+                    </small>
+                </div>
+            </div>
+            <h4 class="fw-normal">Central <span style="color: var(--brand-gold)">Bakery</span> Hub</h4>
+            <p class="text-white-50 small mt-3">
+                {% if is_owner %}Global overview of branch requisitions and supply chain performance.{% else %}Manage incoming outlet requisitions and oversee the delivery pipeline.{% endif %}
+            </p>
+        </div>
+
+        <div class="mt-auto pt-4 border-top border-secondary">
+            <div class="d-flex align-items-center mb-3">
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="fas fa-user-{% if is_owner %}tie{% else %}cog{% endif %} text-dark"></i>
+                </div>
+                <div>
+                    <p class="mb-0 small fw-bold text-truncate" style="max-width: 130px;">{{ user.username }}</p>
+                    {% if is_owner %}
+                        <span class="badge bg-dark text-white" style="font-size: 0.55rem; border: 1px solid var(--brand-gold);">SYSTEM OWNER</span>
+                    {% else %}
+                        <span class="badge bg-gold text-dark" style="font-size: 0.55rem; background: var(--brand-gold);">BAKERY ASSISTANT</span>
+                    {% endif %}
+                </div>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-power-off me-2 text-danger"></i> Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="content">
+        <header class="mb-4">
+            <small class="text-uppercase text-muted fw-bold" style="letter-spacing: 1px; font-size: 0.7rem;">Dashboard Overview</small>
+            <h2 class="fw-bold">{% if is_owner %}Global System Analytics{% else %}Requisition Management{% endif %}</h2>
+        </header>
+
+        <div class="section-card shadow-sm">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-clock me-2 text-warning"></i> Pending Approval</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Outlet Information</th>
+                            <th>Requested Items</th>
+                            <th>Total Qty</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending %}
+                        <tr>
+                            <td>
+                                <strong>{{ req.manager.get_full_name|default:req.manager.username }}</strong><br>
+                                <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i> {{ req.manager.profile.outlet_location }}</small>
+                            </td>
+                            <td class="item-list-text">
+                                <div class="fw-bold text-dark">• {{ req.product.name }}</div>
+                            </td>
+                            <td>
+                                <div class="text-muted">{{ req.quantity }} Units</div>
+                            </td>
+                            <td class="text-center">
+                                {% if is_owner %}
+                                    <span class="badge bg-secondary opacity-75" style="font-size: 0.6rem;">VIEW ONLY</span>
+                                {% else %}
+                                    <div class="btn-group">
+                                        <a href="{% url 'update_status' req.pk 'APPROVED' %}" class="btn btn-sm btn-success btn-action me-2">Approve</a>
+                                        <a href="{% url 'update_status' req.pk 'REJECTED' %}" class="btn btn-sm btn-outline-danger btn-action">Reject</a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No pending requests found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card shadow-sm">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-shipping-fast me-2 text-primary"></i> In Progress / Delivery</h5>
+            <div class="list-group list-group-flush">
+                {% for req in active %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-0 border-bottom">
+                    <div>
+                        <span class="status-badge bg-info text-dark me-2">{{ req.manager.profile.outlet_location }}</span>
+                        <span class="text-dark fw-bold">
+                            {{ req.product.name }} ({{ req.quantity }})
+                        </span>
+                        <br>
+                        <small class="text-muted">Manager: {{ req.manager.username }} | Current Status: <span class="text-primary fw-bold">{{ req.status }}</span></small>
+                    </div>
+                    <div class="d-flex gap-2">
+                        {% if not is_owner %}
+                            <a href="#" class="btn btn-sm btn-outline-secondary btn-action">Postpone</a>
+                            <a href="{% url 'update_status' req.pk 'DELIVERED' %}" class="btn btn-sm btn-primary btn-action" style="background-color: var(--brand-dark); border:none;">Mark Delivered</a>
+                        {% else %}
+                            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;"><i class="fas fa-eye me-1"></i> Monitoring</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="py-3 text-muted">No active deliveries at the moment.</div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if is_owner %}
+        <div class="section-card shadow-sm mt-4">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-history me-2 text-success"></i> Global Requisition History</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-dark" style="background-color: var(--brand-dark);">
+                        <tr>
+                            <th>Outlet Manager</th>
+                            <th>Product</th>
+                            <th>Quantity</th>
+                            <th>System Status</th>
+                            <th>Submission Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in global_history %}
+                        <tr>
+                            <td><strong>{{ req.manager.username }}</strong></td>
+                            <td>{{ req.product.name }}</td>
+                            <td><span class="text-muted">{{ req.quantity }} Units</span></td>
+                            <td>
+                                {% if req.status == 'APPROVED' %}
+                                    <span class="badge bg-success bg-opacity-10 text-success px-3 py-2 border border-success border-opacity-25" style="border-radius: 8px;">Accepted by Assistant</span>
+                                {% elif req.status == 'REJECTED' %}
+                                    <span class="badge bg-danger bg-opacity-10 text-danger px-3 py-2 border border-danger border-opacity-25" style="border-radius: 8px;">Rejected</span>
+                                {% elif req.status == 'DELIVERED' %}
+                                    <span class="badge bg-info bg-opacity-10 text-info px-3 py-2 border border-info border-opacity-25" style="border-radius: 8px;">Delivered</span>
+                                {% else %}
+                                    <span class="badge bg-warning bg-opacity-10 text-warning px-3 py-2 border border-warning border-opacity-25" style="border-radius: 8px;">Pending</span>
+                                {% endif %}
+                            </td>
+                            <td><small class="text-muted">{{ req.created_at|date:"M d, Y H:i" }}</small></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No historical data available yet.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if is_owner %}
+        <div class="row mt-4 g-4">
+            <div class="col-md-6">
+                <div class="section-card shadow-sm h-100">
+                    <h5 class="analytics-title mb-4"><i class="fas fa-calendar-day me-2"></i> Daily Details (Last 7 Days)</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for entry in daily_summary %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3">
+                                <span class="fw-medium text-secondary"><i class="far fa-clock me-2"></i>{{ entry.day|date:"Y-m-d" }}</span>
+                                <span class="badge rounded-pill px-3 py-2" style="background-color: var(--brand-dark);">{{ entry.total }} Orders</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-muted bg-transparent">No recent daily data found.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="section-card shadow-sm h-100">
+                    <h5 class="analytics-title mb-4"><i class="fas fa-calendar-alt me-2"></i> Monthly Summary Logs</h5>
+                    <ul class="list-group list-group-flush">
+                        {% for entry in monthly_summary %}
+                            <li class="list-group-item d-flex justify-content-between align-items-center bg-transparent py-3">
+                                <span class="fw-medium text-secondary"><i class="far fa-chart-bar me-2"></i>{{ entry.month|date:"F Y" }}</span>
+                                <span class="badge bg-warning text-dark fw-bold rounded-pill px-3 py-2">{{ entry.total }} Orders</span>
+                            </li>
+                        {% empty %}
+                            <li class="list-group-item text-muted bg-transparent">No monthly records found.</li>
+                        {% endfor %}
+                    </ul>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+
+</body>
+</html>
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ {% comment %} <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Talukder Foods - {% if is_owner %}Owner Monitoring{% else %}Assistant Panel{% endif %}</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --brand-dark: #3d2b1f;
+            --brand-gold: #d4a373;
+            --bg-cream: #fefae0;
+        }
+        body {
+            background-color: var(--bg-cream);
+            font-family: 'Segoe UI', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            display: flex;
+            align-items: center;
+        }
+        .panel-container {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+            margin: 30px auto;
+            max-width: 1200px;
+            width: 95%;
+            display: flex;
+            min-height: 800px;
+        }
+        .sidebar {
+            background: linear-gradient(135deg, var(--brand-dark) 0%, #2a1d15 100%);
+            color: white;
+            width: 280px;
+            padding: 40px 30px;
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        .content {
+            flex-grow: 1;
+            padding: 40px;
+            background: #fffcf5;
+            overflow-y: auto;
+        }
+        .section-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(0,0,0,0.05);
+        }
+        .table thead {
+            background-color: var(--brand-dark);
+            color: white;
+        }
+        .status-badge {
+            font-size: 0.7rem;
+            padding: 5px 12px;
+            border-radius: 50px;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+        .btn-action {
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            padding: 8px 15px;
+        }
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: rgba(255,255,255,0.7);
+            font-size: 0.9rem;
+            padding: 0;
+            transition: 0.2s;
+        }
+        .logout-btn:hover { color: #ff6b6b; }
+        .item-list-text {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+    </style>
+</head>
+<body>
+
+<div class="panel-container">
+    <aside class="sidebar">
+        <div class="mb-5">
+            <div class="d-flex align-items-center gap-2 mb-4">
+                <div style="background: var(--brand-gold); padding: 10px; border-radius: 12px;">
+                    <i class="fas fa-truck-loading text-white"></i>
+                </div>
+                <div>
+                    <h6 class="mb-0 fw-bold">Talukder Foods</h6>
+                    <small class="text-uppercase text-white-50" style="font-size: 0.6rem;">
+                        {% if is_owner %}Owner Oversight{% else %}Assistant Portal{% endif %}
+                    </small>
+                </div>
+            </div>
+            <h4 class="fw-normal">Central <span style="color: var(--brand-gold)">Bakery</span> Hub</h4>
+            <p class="text-white-50 small mt-3">
+                {% if is_owner %}Global overview of branch requisitions and supply chain performance.{% else %}Manage incoming outlet requisitions and oversee the delivery pipeline.{% endif %}
+            </p>
+        </div>
+
+        <div class="mt-auto pt-4 border-top border-secondary">
+            <div class="d-flex align-items-center mb-3">
+                <div class="rounded-circle bg-light d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                    <i class="fas fa-user-{% if is_owner %}tie{% else %}cog{% endif %} text-dark"></i>
+                </div>
+                <div>
+                    <p class="mb-0 small fw-bold text-truncate" style="max-width: 130px;">{{ user.username }}</p>
+                    <!-- Update the Sidebar Badge -->
+                    {% if is_owner %}
+                        <span class="badge bg-dark text-white" style="font-size: 0.55rem; border: 1px solid var(--brand-gold);">SYSTEM OWNER</span>
+                    {% else %}
+                        <span class="badge bg-gold text-dark" style="font-size: 0.55rem; background: var(--brand-gold);">BAKERY ASSISTANT</span>
+                    {% endif %}
+                </div>
+            </div>
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">
+                    <i class="fas fa-power-off me-2 text-danger"></i> Sign Out
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <main class="content">
+        <header class="mb-4">
+            <small class="text-uppercase text-muted fw-bold" style="letter-spacing: 1px; font-size: 0.7rem;">Dashboard Overview</small>
+            <h2 class="fw-bold">{% if is_owner %}Global Requisition History{% else %}Requisition Management{% endif %}</h2>
+        </header>
+
+        <div class="section-card shadow-sm">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-clock me-2 text-warning"></i> Pending Approval</h5>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Outlet Information</th>
+                            <th>Requested Items</th>
+                            <th>Total Qty</th>
+                            <th class="text-center">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for req in pending %}
+                        <tr>
+                            <td>
+                                <strong>{{ req.manager.get_full_name|default:req.manager.username }}</strong><br>
+                                <small class="text-muted"><i class="fas fa-map-marker-alt me-1"></i> {{ req.manager.profile.outlet_location }}</small>
+                            </td>
+                            <td class="item-list-text">
+                                <div class="fw-bold text-dark">• {{ req.product.name }}</div>
+                            </td>
+                            <td>
+                                <div class="text-muted">{{ req.quantity }} Units</div>
+                            </td>
+                            <td class="text-center">
+                                <!-- Update the Actions Column -->
+                                {% if is_owner %}
+                                    <span class="badge bg-secondary opacity-75" style="font-size: 0.6rem;">VIEW ONLY</span>
+                                {% else %}
+                                    <div class="btn-group">
+                                        <a href="{% url 'update_status' req.pk 'APPROVED' %}" class="btn btn-sm btn-success btn-action me-2">Approve</a>
+                                        <a href="{% url 'update_status' req.pk 'REJECTED' %}" class="btn btn-sm btn-outline-danger btn-action">Reject</a>
+                                    </div>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center py-4 text-muted">No pending requests found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="section-card shadow-sm">
+            <h5 class="fw-bold mb-4 text-dark"><i class="fas fa-shipping-fast me-2 text-primary"></i> In Progress / Delivery</h5>
+            <div class="list-group list-group-flush">
+                {% for req in active %}
+                <div class="list-group-item d-flex justify-content-between align-items-center py-3 px-0 border-bottom">
+                    <div>
+                        <span class="status-badge bg-info text-dark me-2">{{ req.manager.profile.outlet_location }}</span>
+                        <span class="text-dark fw-bold">
+                            {{ req.product.name }} ({{ req.quantity }})
+                        </span>
+                        <br>
+                        <small class="text-muted">Manager: {{ req.manager.username }} | Current Status: <span class="text-primary fw-bold">{{ req.status }}</span></small>
+                    </div>
+                    <!-- Update the Delivery Actions -->
+                    <div class="d-flex gap-2">
+                        {% if not is_owner %}
+                            <a href="#" class="btn btn-sm btn-outline-secondary btn-action">Postpone</a>
+                            <a href="{% url 'update_status' req.pk 'DELIVERED' %}" class="btn btn-sm btn-primary btn-action" style="background-color: var(--brand-dark); border:none;">Mark Delivered</a>
+                        {% else %}
+                            <small class="text-muted text-uppercase fw-bold" style="font-size: 0.65rem;"><i class="fas fa-eye me-1"></i> Monitoring</small>
+                        {% endif %}
+                    </div>
+                </div>
+                {% empty %}
+                <div class="py-3 text-muted">No active deliveries at the moment.</div>
+                {% endfor %}
+            </div>
+        </div>
+    </main>
+</div>
+
+</body>
+</html>
+
+
+ {% endcomment %}
